@@ -808,8 +808,10 @@ body.intro-on { overflow: hidden; }
   background: rgba(34, 26, 41, 0.92); border: 1px solid var(--line-2); border-radius: 999px;
   padding: 10px 18px; min-height: 44px;
 }
-.intro-skip { right: 18px; }
-.intro-skip:hover, .intro-skip:focus-visible { border-color: var(--amber); color: var(--amber); outline: none; }
+/* "Saltar video" como marca de agua: discreto hasta que se pasa el mouse o se enfoca. */
+.intro-skip { right: 18px; opacity: 0.55; background: rgba(34, 26, 41, 0.45); transition: opacity 0.2s, border-color 0.2s, color 0.2s; }
+.intro-skip[hidden] { display: none; }
+.intro-skip:hover, .intro-skip:focus-visible { opacity: 1; background: rgba(34, 26, 41, 0.92); border-color: var(--amber); color: var(--amber); outline: none; }
 .intro-mute { left: 18px; padding: 8px 12px; font-size: 1.1rem; }
 .intro-tap {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
