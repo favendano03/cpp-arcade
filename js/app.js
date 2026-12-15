@@ -291,8 +291,20 @@
   $("soon-close").addEventListener("click", closeSoon);
   $("soon-modal").addEventListener("click", e => { if (e.target === $("soon-modal")) closeSoon(); });
   $("hub-back").addEventListener("click", () => setHubView(VIEW_PARENT[hubView] || "modes"));
-  // La campaña siempre abre con la intro (qué es C++ y para qué sirve); se puede saltar.
-  $("mode-campaign").addEventListener("click", () => { setHubView("campaign"); if (window.Intro) Intro.play(); });
+  // La campaña siempre abre con la intro (qué es C++ y para qué sirve). La primera vez de cada
+  // cuenta se ve entera; cuando ya la vio completa aparece "Saltar video". La marca se guarda en
+  // profile.levels (las reglas de Firestore no aceptan campos nuevos en la raíz del documento).
+  const INTRO_ID = "intro-campana";
+  $("mode-campaign").addEventListener("click", () => {
+    setHubView("campaign");
+    if (!window.Intro) return;
+    const who = profile, seen = !!(who.levels[INTRO_ID] || {}).done;
+    Intro.play(skipped => {
+      if (skipped || seen || who !== profile) return;
+      who.levels[INTRO_ID] = { best: 0, stars: 0, done: true, plays: 1 };
+      Store.save(who);
+    }, { canSkip: seen });
+  });
   $("sec-estructuras").addEventListener("click", () => { hubSection = "estructuras"; setHubView("levels"); });
   $("sec-memoria").addEventListener("click", () => { hubSection = "memoria"; setHubView("levels"); });
   $("sec-poo").addEventListener("click", () => { hubSection = "poo"; setHubView("levels"); });

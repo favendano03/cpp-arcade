@@ -765,8 +765,11 @@
     $("camp-intro-mute").setAttribute("aria-label", m ? "Activar la voz" : "Silenciar la voz");
     $("camp-intro-mute").hidden = !audio;
   }
-  function play(done) {
+  // opts.canSkip === false: primera vez de la cuenta, sin botón "Saltar video" ni Escape.
+  function play(done, opts) {
     TL = TL || buildTimeline();
+    canSkip = !(opts && opts.canSkip === false);
+    $("camp-intro-skip").hidden = !canSkip;
     onDone = done || null; clock = 0; last = 0; subIdx = -1; running = true; waiting = false;
     const box = $("camp-intro");
     box.hidden = false; document.body.classList.add("intro-on");
@@ -782,9 +785,10 @@
         waiting = true; $("camp-intro-tap").hidden = false;
       });
     } else setMuteIcon();
-    $("camp-intro-skip").focus({ preventScroll: true });
+    if (canSkip) $("camp-intro-skip").focus({ preventScroll: true });
     raf = requestAnimationFrame(frame);
   }
+  let canSkip = true;
   function finish(skipped) {
     if (!running) return;
     running = false; cancelAnimationFrame(raf); raf = 0;
@@ -802,7 +806,7 @@
       if (audio) audio.play().then(() => { waiting = false; }).catch(() => { waiting = false; audio = null; });
       else waiting = false;
     });
-    document.addEventListener("keydown", e => { if (running && e.key === "Escape") { e.preventDefault(); finish(true); } });
+    document.addEventListener("keydown", e => { if (running && canSkip && e.key === "Escape") { e.preventDefault(); finish(true); } });
     document.addEventListener("visibilitychange", () => {
       if (!running) return;
       hiddenPause = document.hidden;
