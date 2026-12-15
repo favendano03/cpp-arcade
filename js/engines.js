@@ -50,34 +50,104 @@
     ctx.arcTo(x, y, x + w, y, r);
     ctx.closePath();
   }
-  // Ajusta un texto a un ancho máximo: prueba una línea, luego dos, luego achica la fuente.
-  function fitText(ctx, text, maxW, size, font) {
-    font = font || MONO;
-    for (let s = size; s >= 9; s--) {
-      ctx.font = `700 ${s}px ${font}`;
-      if (ctx.measureText(text).width <= maxW) return { lines: [text], size: s };
-      const words = text.split(" ");
-      if (words.length > 1) {
-        let best = null;
-        for (let i = 1; i < words.length; i++) {
-          const a = words.slice(0, i).join(" "), b = words.slice(i).join(" ");
-          const w = Math.max(ctx.measureText(a).width, ctx.measureText(b).width);
-          if (w <= maxW && (!best || w < best.w)) best = { w, lines: [a, b] };
+  // Texto de las respuestas: el código va en monoespaciada y las frases en la fuente del panel,
+  // que es más angosta y se lee mejor en varias líneas.
+  const BODY = '"Chakra Petch", "Segoe UI", system-ui, sans-serif';
+  const isProse = t => /\s/.test(t) && /^[¿¡A-ZÁÉÍÓÚÑ]/.test(t) && !/;\s*$/.test(t);
+  const labelFont = t => (isProse(t) ? BODY : MONO);
+  // Corta un texto en líneas de ancho máximo maxW. Primero por espacios; si una palabra sola no cabe
+  // (código largo), la corta después de -> . :: ( , o ~ para que se siga leyendo como código.
+  function wrapText(ctx, text, maxW, breakCode, breakChars) {
+    let words = text.split(" ");
+    if (breakCode) {
+      words = words.flatMap(w => {
+        if (ctx.measureText(w).width <= maxW) return [w];
+        // se corta alrededor de -> y de ., antes de ~, y después de :: , y ( (si queda algo adentro),
+        // para que cada trozo se siga leyendo como código
+        let parts = w.split(/(?=->)|(?<=->)|(?<=::)|(?<=,)|(?<=[^.])(?=\.[^.])|(?<=[^.]\.)(?=[^.])|(?=~)|(?<=\()(?=[^)])/).filter(Boolean);
+        // si un trozo sigue sin caber (un nombre muy largo), se parte por letras como último recurso
+        parts = parts.flatMap(pt => {
+          if (!breakChars || ctx.measureText(pt).width <= maxW) return [pt];
+          const ch = [];
+          let c = "";
+          for (const x of pt) { if (c && ctx.measureText(c + x).width > maxW) { ch.push(c); c = x; } else c += x; }
+          return c ? ch.concat(c) : ch;
+        });
+        const out = [];
+        let cur = "";
+        for (const pt of parts) {
+          if (cur && ctx.measureText(cur + pt).width > maxW) { out.push(cur); cur = pt; } else cur += pt;
         }
-        if (best) return { lines: best.lines, size: s };
+        if (cur) out.push(cur);
+        return out.map((x, i) => (i < out.length - 1 ? x + "\u0000" : x));   // \u0000 = unir sin espacio
+      });
+    }
+    const lines = [];
+    let cur = "";
+    for (const w of words) {
+      const glue = cur && !cur.endsWith("\u0000") ? " " : "";
+      const test = cur ? cur.replace(/\u0000$/, "") + glue + w : w;
+      if (cur && ctx.measureText(test.replace(/\u0000/g, "")).width > maxW) { lines.push(cur); cur = w; } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines.map(l => l.replace(/\u0000/g, ""));
+  }
+  // Ajusta un texto a un ancho máximo con hasta maxLines líneas, achicando la fuente solo si hace falta.
+  // Las líneas quedan parejas: se busca el ancho más angosto que no agregue líneas.
+  function fitText(ctx, text, maxW, size, font, maxLines, minSize) {
+    font = font || MONO;
+    maxLines = maxLines || 2;
+    minSize = minSize || 9;
+    const widest = ls => Math.max(...ls.map(l => ctx.measureText(l).width));
+    // Orden de preferencia: primero cortar en espacios o en puntos del código con la letra casi
+    // completa (hasta 2 px menos); recién después achicar más, y partir palabras solo al final.
+    const mid = Math.max(minSize, size - 2);
+    const plan = [[0, size, mid], [1, size, mid], [0, mid - 1, minSize], [1, mid - 1, minSize], [2, size, minSize]];
+    for (const [mode, from, to] of plan) {
+      const breakCode = mode > 0, breakChars = mode > 1;
+      for (let s = from; s >= to; s--) {
+        ctx.font = `700 ${s}px ${font}`;
+        const lines = wrapText(ctx, text, maxW, breakCode, breakChars);
+        if (lines.length > maxLines || widest(lines) > maxW) continue;
+        let lo = 0, hi = maxW, best = lines;
+        for (let k = 0; k < 10 && lines.length > 1; k++) {
+          const mid = (lo + hi) / 2, t = wrapText(ctx, text, mid, breakCode, breakChars);
+          if (t.length <= lines.length && widest(t) <= mid) { hi = mid; best = t; } else lo = mid;
+        }
+        return { lines: best, size: s, font };
       }
     }
-    return { lines: [text], size: 9 };
+    ctx.font = `700 ${minSize}px ${font}`;
+    return { lines: wrapText(ctx, text, maxW, true, true), size: minSize, font };
   }
-  function drawLabel(ctx, text, cx, cy, maxW, size, color, font) {
-    const f = fitText(ctx, text, maxW, size, font);
-    ctx.font = `700 ${f.size}px ${font || MONO}`;
+  const lineH = f => f.size * (f.font === BODY ? 1.1 : 1.18);
+  // Alto que necesita una etiqueta ajustada (para que la caja crezca con el texto).
+  const labelH = f => lineH(f) * f.lines.length;
+  function drawLabel(ctx, text, cx, cy, maxW, size, color, font, maxLines) {
+    const f = typeof text === "object" ? text : fitText(ctx, text, maxW, size, font, maxLines);
+    ctx.font = `700 ${f.size}px ${f.font}`;
     ctx.fillStyle = color;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    const lh = f.size * 1.15;
+    const lh = lineH(f);
     const top = cy - (lh * (f.lines.length - 1)) / 2;
     f.lines.forEach((ln, i) => ctx.fillText(ln, cx, top + i * lh));
+  }
+  // Etiqueta de una respuesta: elige fuente según sea código o frase y permite más líneas.
+  function fitAnswer(ctx, text, maxW, size, maxLines) {
+    const font = labelFont(text);
+    return fitText(ctx, text, maxW, font === BODY ? size + 1 : size, font, maxLines, 10);
+  }
+  // Todas las respuestas de una misma pregunta con el mismo tamaño de letra: se toma lo que
+  // necesita la más larga y se aplica a las demás, para que las cajas se vean parejas.
+  function fitAnswers(ctx, texts, maxW, size, maxLines) {
+    const base = t => (labelFont(t) === BODY ? size + 1 : size);
+    const fits = texts.map(t => fitAnswer(ctx, t, maxW, size, maxLines));
+    const drop = Math.max(...fits.map((f, i) => base(texts[i]) - f.size));
+    return texts.map(t => {
+      const s2 = Math.max(10, base(t) - drop);
+      return fitText(ctx, t, maxW, s2, labelFont(t), maxLines, s2);
+    });
   }
 
   /* ---------------- Partículas y textos flotantes ---------------- */
@@ -523,10 +593,11 @@
       const top = this.isBoss ? 104 : 36;
       // Más tiempo cuando hay código que leer o alternativas largas en el panel
       const lines = q.code ? q.code.split("\n").length : 0;
-      const extra = Math.min(6, lines * 0.6) + (this.isBoss ? 1.5 : 0);
+      const longest = Math.max(...q.options.map(o => String(o).length));
+      const extra = Math.min(6, lines * 0.6) + (this.isBoss ? 1.5 : 0) + (!this.isBoss && longest > 18 ? 2 : 0);
       const dur = lerp(14, 9, this.qi / this.questions.length) + extra + THINK + codeBonus(q.code);
       this.orbs = q.options.map((o, i) => ({
-        i, label: this.isBoss ? "ABCD"[i] : o,
+        i, label: this.isBoss ? "ABCD"[i] : o, fit: null,
         bx: (W / n) * (i + 0.5), x: (W / n) * (i + 0.5), y: top, phase: Math.random() * 6
       }));
       this.orbTop = top;
@@ -557,12 +628,12 @@
       } else {
         for (const o of this.orbs) {
           o.y += this.orbSpeed * dt;
-          o.x = o.bx + Math.sin(this.time * 1.4 + o.phase) * 5;
+          o.x = o.bx + Math.sin(this.time * 1.4 + o.phase) * (this.isBoss ? 5 : 2);
         }
         // impactos sobre las respuestas
         for (const b of this.bullets) {
           for (const o of this.orbs) {
-            if (Math.abs(b.x - o.x) < this.orbW(o) / 2 && Math.abs(b.y - o.y) < 22) {
+            if (Math.abs(b.x - o.x) < this.orbW(o) / 2 && Math.abs(b.y - o.y) < this.orbH(o) / 2) {
               b.dead = true;
               this.hitOrb(o);
               break;
@@ -571,7 +642,7 @@
           if (!this.orbs.length) break;
         }
         this.bullets = this.bullets.filter(b => !b.dead);
-        if (this.orbs.length && this.orbs[0].y > H - 120) {
+        if (this.orbs.length && this.orbs[0].y + Math.max(...this.orbs.map(o => this.orbH(o))) / 2 > H - 98) {
           const q = this.questions[this.qi];
           const x = W / 2, y = H - 120;
           this.orbs = [];
@@ -655,7 +726,20 @@
       else if (p === "mixed") [aimed, spread, aimed, rain][bo.n % 4]();
       else aimed();
     }
-    orbW(o) { return this.isBoss ? 56 : Math.min(W / this.orbs.length - 20, 90); }
+    orbW(o) { return this.isBoss ? 56 : Math.min(W / this.orbs.length - 8, 140); }
+    // Las respuestas largas se reparten en varias líneas y la caja crece hacia abajo.
+    orbFit(ctx, o) {
+      if (!o.fit) {
+        if (this.isBoss) this.orbs.forEach(x => { x.fit = fitText(ctx, x.label, 46, 20, DISPLAY); });
+        else {
+          const fits = fitAnswers(ctx, this.orbs.map(x => String(x.label)), this.orbW(o) - 6, 14, 4);
+          const h = Math.max(44, ...fits.map(f => labelH(f) + 16));
+          this.orbs.forEach((x, i) => { x.fit = fits[i]; x.h = h; });
+        }
+      }
+      return o.fit;
+    }
+    orbH(o) { return o.h || 44; }
     hitOrb(o) {
       const q = this.questions[this.qi];
       const x = o.x, y = o.y;
@@ -685,7 +769,7 @@
       if (this.boss) this.drawBoss(ctx);
       // respuestas
       for (const o of this.orbs) {
-        const w = this.orbW(o), h = 44;
+        const f = this.orbFit(ctx, o), w = this.orbW(o), h = this.orbH(o);
         ctx.shadowColor = C.cyan; ctx.shadowBlur = 14;
         roundRect(ctx, o.x - w / 2, o.y - h / 2, w, h, this.isBoss ? 22 : 10);
         ctx.fillStyle = "#11303a";
@@ -694,7 +778,7 @@
         ctx.lineWidth = 2;
         ctx.strokeStyle = C.cyan;
         ctx.stroke();
-        drawLabel(ctx, o.label, o.x, o.y, w - 10, this.isBoss ? 20 : 14, C.fg, this.isBoss ? DISPLAY : MONO);
+        drawLabel(ctx, f, o.x, o.y, 0, 0, C.fg);
       }
       // punteros colgantes
       for (const h of this.hazards) {
@@ -929,19 +1013,22 @@
       // compuerta
       if (this.gate) {
         const g = this.gate;
-        this.gate.q.options.forEach((o, i) => {
+        // Las tres compuertas tienen el mismo alto: el de la respuesta que más líneas necesita.
+        if (!g.fits) g.fits = fitAnswers(ctx, g.q.options.map(String), W / 3 - 28, 16, 3);
+        const gh = Math.max(52, ...g.fits.map(f => labelH(f) + 18));
+        g.fits.forEach((f, i) => {
           const x = (W / 3) * i;
-          roundRect(ctx, x + 8, g.y - 26, W / 3 - 16, 52, 8);
+          roundRect(ctx, x + 8, g.y - gh / 2, W / 3 - 16, gh, 8);
           ctx.fillStyle = "#11303a";
           ctx.fill();
           ctx.lineWidth = 2;
           ctx.strokeStyle = C.cyan;
           ctx.stroke();
-          drawLabel(ctx, String(o), x + W / 6, g.y, W / 3 - 28, 16, C.fg);
+          drawLabel(ctx, f, x + W / 6, g.y, 0, 0, C.fg);
         });
         ctx.font = `400 9px ${MONO}`;
         ctx.fillStyle = C.cyan; ctx.textAlign = "left";
-        ctx.fillText("if (respuesta == carril)", 10, g.y - 36);
+        ctx.fillText("if (respuesta == carril)", 10, g.y - gh / 2 - 10);
       }
       // bugs
       for (const b of this.bugs) drawBug(ctx, b);
@@ -1049,5 +1136,5 @@
     }
   }
 
-  window.Engines = { W, H, Input, KEYMAP, Sorter, Shooter, Runner, Guided };
+  window.Engines = { W, H, Input, KEYMAP, Sorter, Shooter, Runner, Guided, fitAnswers };
 })();
