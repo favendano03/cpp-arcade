@@ -942,7 +942,7 @@
     },
     function () {
       return S("¿Qué imprime?", src(FAMILY + "\nclass Kid : public Mother { };", "Kid k;"),
-        "M~M", ["", "m~M", "Error"], "Kid no declara constructores: el implícito construye la parte base con Mother() y su destructor implícito destruye la base.");
+        "M~M", ["Nada", "m~M", "Error"], "Kid no declara constructores: el implícito construye la parte base con Mother() y su destructor implícito destruye la base.");
     },
     function () {
       return S("¿Qué imprime?", src(FAMILY + "\n" + DAUGHTER, "Daughter d1(0);\nDaughter d2(1);"),
