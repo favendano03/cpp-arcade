@@ -794,7 +794,7 @@ body.intro-on { overflow: hidden; }
   border-radius: 10px; overflow: hidden;
   box-shadow: 0 0 0 2px #3d2820, 0 0 0 6px #1a100c, 0 24px 60px -20px rgba(0, 0, 0, 0.9), 0 0 80px -30px rgba(255, 181, 71, 0.35);
 }
-.intro-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; image-rendering: auto; }
+.intro-stage video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; object-fit: cover; image-rendering: pixelated; }
 .intro-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.08); }
 .intro-bar i { display: block; height: 100%; width: 0; background: var(--amber); }
 .intro-sub {
