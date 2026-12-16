@@ -19,7 +19,7 @@
   const reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
   const LINES = [
-    { id: "pago", text: "Videojuegos, motores gráficos, bolsas de valores... todo lo que necesita ser rápido tiene algo en común." },
+    { id: "pago", text: "Videojuegos, motores gráficos, bolsa de valores... todo lo que necesita ser rápido tiene algo en común." },
     { id: "cpp", text: "Está escrito en C++. Nació en 1985, de la mano de Bjarne Stroustrup, y sigue más vigente que nunca." },
     { id: "mem", text: "Su secreto: habla casi directo con la máquina. Tú decides qué pasa con cada byte de memoria." },
     { id: "rapido", text: "Por eso mueve navegadores, sistemas operativos... y hasta cohetes." },
@@ -320,7 +320,7 @@
   }
 
   function scrPago(t) {
-    const l = line("pago"), t1 = wordT("pago", "motores"), t2 = wordT("pago", "bolsas"), t3 = wordT("pago", "todo");
+    const l = line("pago"), t1 = wordT("pago", "motores"), t2 = wordT("pago", "bolsa"), t3 = wordT("pago", "todo");
     termBg("", t);
     if (t < t1) {          // pago con tarjeta
       const k = easeOut(since(t, l.start, 0.6)), x = lerp(-90, 100, k);
