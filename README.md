@@ -92,9 +92,8 @@ js/poo.js              niveles de la sección 3, Programación orientada a objet
 js/arcade-cases.js     casos y preguntas del modo Arcade, por dificultad y tema
 js/arcade-scene.js     escena pixel art de la taberna: personajes, luces, cámara y partículas
 js/arcade.js           modo Arcade: guion de la escena, computador del trader y finales
-js/intro.js            intro animada de la campaña (qué es C++ y para qué sirve), con subtítulos; se ve en cpparcade.cl/#intro
-js/intro-voice.js      tiempos de la narración (frase por frase y palabra por palabra)
-audio/intro-campana.mp3  narración de la intro (ElevenLabs)
+js/intro.js            reproductor de la intro de la campaña (qué es C++ y para qué sirve), con subtítulos; se ve en cpparcade.cl/#intro
+video/intro-campana-*.mp4  la intro en video (720p para escritorio, 480p para celular), pixel art con narración
 js/engines.js          motores de juego (clasificador, disparos, carrera, jefes)
 js/app.js              navegación entre pantallas y controles
 js/storage.js          perfiles locales, exportar e importar
