@@ -86,7 +86,7 @@
     function () {
       const [a] = fruits(1), v = rnd(100, 200), k = rnd(5, 40);
       return R(`¿Cuánto vale \`${a}.weight\`?`, src(PRODUCT + `\nvoid bump(Product& p) {\n  p.weight += ${k};\n}`, `Product ${a};\n${a}.weight = ${v};\nbump(${a});`),
-        v + k, [v, k], `Con \`Product&\` el parámetro es el mismo registro de quien llama (como readmovie en el PPT): queda en ${v + k}.`, `${a}.weight`);
+        v + k, [v, k], `Con \`Product&\` el parámetro es el mismo registro de quien llama: queda en ${v + k}.`, `${a}.weight`);
     },
     function () {
       const v = rnd(10, 60), i = rnd(0, 2);
@@ -412,7 +412,7 @@
     function () {
       const [a, b] = distinct(2, 2, 40);
       return R("¿Qué imprime?", src("class Point {\n  int x, y;\npublic:\n  Point(int a, int b) : x(a), y(b) {}\n  int sum() { return x + y; }\n};", `Point p(${a}, ${b});\ncout << p.sum();`),
-        a + b, [a * b, 0], `Lo que va después de los dos puntos inicializa los miembros (como en Coupon del PPT): x = ${a}, y = ${b}.`);
+        a + b, [a * b, 0], `Lo que va después de los dos puntos inicializa los miembros: x = ${a}, y = ${b}.`);
     },
     function () {
       return R("Si una clase declara solo `Pair(int a, int b)`, ¿qué constructor predeterminado agrega el compilador?", "class Pair {\npublic:\n  Pair(int a, int b) { }\n};",
@@ -827,11 +827,11 @@
     },
     function () {
       return R("Con herencia protected, un miembro public de la base queda…", "class Daughter : protected Mother { };",
-        "protected", ["public", "private"], "Tabla del PPT: con herencia protegida, public y protected de la base quedan protected.");
+        "protected", ["public", "private"], "Con herencia protegida, public y protected de la base quedan protected.");
     },
     function () {
       return R("Con herencia private, un miembro protected de la base queda…", "class Derived : private Base { };",
-        "private", ["protected", "inaccesible"], "Tabla del PPT: con herencia privada, public y protected de la base quedan private.");
+        "private", ["protected", "inaccesible"], "Con herencia privada, public y protected de la base quedan private.");
     },
     function () {
       return R("Con herencia public, un miembro private de la base queda…", "class Derived : public Base { };",
@@ -1309,7 +1309,7 @@
   /* ---------- p16 · Valorizar un bono con objetos (carrera) ---------- */
   const COUPON_DECL = "class Coupon {\n  double nominal, annualRate, days, basis;\n  int period;\n  bool repaysNominal;\npublic:\n  Coupon();\n  Coupon(double n, double c, int p, bool isFinal);\n  double getYearFraction();\n  double getCashFlow();\n  double getValue(double annualYield);\n};\nCoupon::Coupon()\n  : nominal(0), annualRate(0), days(180), basis(360),\n    period(1), repaysNominal(false) {}\nCoupon::Coupon(double n, double c, int p, bool isFinal)\n  : nominal(n), annualRate(c), days(180), basis(360),\n    period(p), repaysNominal(isFinal) {}\ndouble Coupon::getYearFraction() { return days / basis; }\ndouble Coupon::getCashFlow() {\n  double amount = nominal * annualRate * getYearFraction();\n  if (repaysNominal) amount += nominal;\n  return amount;\n}\ndouble Coupon::getValue(double annualYield) {\n  return getCashFlow() / std::pow(1 + annualYield / 2, period);\n}";
   const BOND_DECL = COUPON_DECL + "\nclass Bond {\n  Coupon* coupons;\n  int couponCount;\n  Bond(const Bond&);\n  Bond& operator=(const Bond&);\npublic:\n  Bond(double nominal, double couponRate, int count);\n  ~Bond();\n  double getValue(double annualYield);\n};\nBond::Bond(double nominal, double couponRate, int count)\n  : coupons(0), couponCount(count) {\n  assert(count > 0);\n  coupons = new Coupon[couponCount];\n  for (int i = 0; i < couponCount; ++i) {\n    bool isFinal = (i == couponCount - 1);\n    coupons[i] = Coupon(nominal, couponRate, i + 1, isFinal);\n  }\n}\nBond::~Bond() { delete[] coupons; }\ndouble Bond::getValue(double annualYield) {\n  double total = 0.0;\n  for (int i = 0; i < couponCount; ++i)\n    total += coupons[i].getValue(annualYield);\n  return total;\n}";
-  const BOND_NOTE = "// Coupon y Bond como en el PPT (180/360)";
+  const BOND_NOTE = "// Coupon y Bond (base 180/360)";
   const bsrc = body => src(BOND_NOTE, body, BOND_DECL);
   function bond() {
     const N = pick([100, 1000]), rate = pick([0.04, 0.05, 0.06, 0.08]), count = pick([2, 4, 6]);
@@ -1456,15 +1456,15 @@
 
   const POO = [
     // Bloque 1 · Estructuras
-    L({ id: "p01-registros", world: 21, addr: "0x2100", title: "Registros y miembros", topic: "§1 Registros y miembros",
+    L({ id: "p01-registros", world: 21, addr: "0x2100", title: "Registros y miembros", topic: "Registros y miembros",
       desc: "Product y Movie: el punto, copiar registros, paso por valor o por referencia y arreglos de registros.",
       intro: "El programa corre hacia ti. Ponte en el carril correcto: ¿se cambió el registro original o una copia?" },
       runner(P_REC_GENS)),
-    L({ id: "p02-sintaxis", world: 21, addr: "0x2110", title: "¿Compila el registro?", topic: "§1 Sintaxis de estructuras",
+    L({ id: "p02-sintaxis", world: 21, addr: "0x2110", title: "¿Compila el registro?", topic: "Sintaxis de estructuras",
       desc: "El punto y coma tras la llave, punto o flecha, y un nivel a la vez en registros anidados.",
       intro: "Mándalo a <code>COMPILA</code> o <code>NO COMPILA</code>. Fíjate si a la izquierda hay un objeto (<code>.</code>) o un puntero (<code>-&gt;</code>)." },
       sorter(P_SYN_ITEMS, "¿Este código compila?")),
-    L({ id: "p03-punteros", world: 21, addr: "0x2120", title: "Punteros y anidación", topic: "§1 Punteros y anidación",
+    L({ id: "p03-punteros", world: 21, addr: "0x2120", title: "Punteros y anidación", topic: "Punteros y anidación",
       desc: "pmovie->year, (*pmovie).year y charlie.favorite_movie.year.",
       intro: "Dispara a la respuesta correcta. <code>p-&gt;year</code> es lo mismo que <code>(*p).year</code>." },
       shooter(P_PTR_GENS)),
@@ -1473,19 +1473,19 @@
       intro: "Alguien cerró un struct sin punto y coma y ahora el error aparece diez líneas más abajo. Responde lo de los niveles 1 a 3.",
       bossOf: ["p01-registros", "p02-sintaxis", "p03-punteros"], boss2: { label: "};", color: "amber", pattern: "aimed", speed: 1 } },
     // Bloque 2 · Clases
-    L({ id: "p04-acceso", world: 22, addr: "0x2200", title: "Estado y acceso", topic: "§2 Estado, comportamiento y acceso",
+    L({ id: "p04-acceso", world: 22, addr: "0x2200", title: "Estado y acceso", topic: "Estado, comportamiento y acceso",
       desc: "private, public y protected; Rectangle:: y la interfaz pública.",
       intro: "Mándalo a <code>COMPILA</code> o <code>NO COMPILA</code>. Recuerda: en una <code>class</code> todo parte privado." },
       sorter(P_ACC_ITEMS, "¿Este código compila?")),
-    L({ id: "p05-constructores", world: 22, addr: "0x2210", title: "Constructores", topic: "§2 Construcción",
+    L({ id: "p05-constructores", world: 22, addr: "0x2210", title: "Constructores", topic: "Construcción",
       desc: "Sin tipo de retorno, sobrecarga, constructor predeterminado y Pair fourth();.",
       intro: "Ponte en el carril correcto. Los argumentos eligen qué constructor se usa." },
       runner(P_CTOR_GENS)),
-    L({ id: "p06-vida", world: 22, addr: "0x2220", title: "Vida de un objeto", topic: "§2 Construcción y destrucción",
+    L({ id: "p06-vida", world: 22, addr: "0x2220", title: "Vida de un objeto", topic: "Construcción y destrucción",
       desc: "Cuándo corre cada constructor y destructor: ámbitos, new y delete.",
       intro: "Cada letra es un constructor y cada <code>~</code> un destructor. Dispara a la salida en el orden correcto." },
       shooter(P_LIFE_GENS)),
-    L({ id: "p07-copias", world: 22, addr: "0x2230", title: "Copias y punteros a objetos", topic: "§2 Copia y punteros a objetos",
+    L({ id: "p07-copias", world: 22, addr: "0x2230", title: "Copias y punteros a objetos", topic: "Copia y punteros a objetos",
       desc: "Construir una copia o asignarla, punteros que se comparten, -> y new Rectangle[2].",
       intro: "Ponte en el carril con el resultado. ¿Es una copia independiente o el mismo objeto?" },
       runner(P_COPY_GENS)),
@@ -1494,19 +1494,19 @@
       intro: "Copió los punteros en vez de los datos y ahora dos objetos se pelean la misma memoria. Responde lo de los niveles 4 a 7.",
       bossOf: ["p04-acceso", "p05-constructores", "p06-vida", "p07-copias"], boss2: { label: "b(a)", color: "cyan", pattern: "spread", speed: 1.1 } },
     // Bloque 3 · Tipos clase y herencia
-    L({ id: "p08-uniones", world: 23, addr: "0x2300", title: "struct, class y union", topic: "§3 Distintos usos de los tipos clase",
+    L({ id: "p08-uniones", world: 23, addr: "0x2300", title: "struct, class y union", topic: "Distintos usos de los tipos clase",
       desc: "Acceso por defecto, uniones con etiqueta y uniones anónimas.",
       intro: "Dispara a la respuesta correcta. Un struct guarda todo a la vez; una unión, una alternativa a la vez." },
       shooter(P_UNION_GENS)),
-    L({ id: "p09-herencia", world: 23, addr: "0x2310", title: "Herencia y acceso", topic: "§4 Clases base, acceso y modos de herencia",
+    L({ id: "p09-herencia", world: 23, addr: "0x2310", title: "Herencia y acceso", topic: "Clases base, acceso y modos de herencia",
       desc: "protected, herencia public/protected/private y constructores base.",
       intro: "Mándalo a <code>COMPILA</code> o <code>NO COMPILA</code>. Piensa qué ve la derivada y qué ve el código externo." },
       sorter(P_INH_ITEMS, "¿Este código compila?")),
-    L({ id: "p10-derivadas", world: 23, addr: "0x2320", title: "Clases derivadas", topic: "§4 Clases base y derivadas",
+    L({ id: "p10-derivadas", world: 23, addr: "0x2320", title: "Clases derivadas", topic: "Clases base y derivadas",
       desc: "Polygon, Rectangle y Triangle; la tabla de modos y la herencia múltiple.",
       intro: "Ponte en el carril correcto. Cada derivada reutiliza la base y aporta su propio comportamiento." },
       runner(P_DER_GENS)),
-    L({ id: "p11-orden", world: 23, addr: "0x2330", title: "Orden de construcción", topic: "§4 Acceso y duración",
+    L({ id: "p11-orden", world: 23, addr: "0x2330", title: "Orden de construcción", topic: "Acceso y duración",
       desc: "Mother, Daughter y Son: qué constructor base se elige y en qué orden se destruye.",
       intro: "M y m son constructores de Mother; D y S, de las derivadas; <code>~</code> marca un destructor. Dispara a la salida correcta." },
       shooter(P_ORDER_GENS)),
@@ -1515,15 +1515,15 @@
       intro: "Heredó en privado y ahora nadie puede llamarlo. Responde lo de los niveles 8 a 11 y esquiva su lluvia de etiquetas.",
       bossOf: ["p08-uniones", "p09-herencia", "p10-derivadas", "p11-orden"], boss2: { label: "private:", color: "plum", pattern: "rain", speed: 1.15, rainText: "#" } },
     // Bloque 4 · Polimorfismo
-    L({ id: "p12-virtual", world: 24, addr: "0x2400", title: "virtual o no", topic: "§5 Punteros y funciones virtuales",
+    L({ id: "p12-virtual", world: 24, addr: "0x2400", title: "virtual o no", topic: "Punteros y funciones virtuales",
       desc: "Un Polygon* que apunta a un Rectangle: ¿qué area se llama?",
       intro: "Mira si <code>area</code> es <code>virtual</code> en Polygon. Sin virtual manda el tipo del puntero; con virtual, el objeto real." },
       runner(P_VIRT_GENS)),
-    L({ id: "p13-abstractas", world: 24, addr: "0x2410", title: "Clases abstractas", topic: "§5 Clases abstractas",
+    L({ id: "p13-abstractas", world: 24, addr: "0x2410", title: "Clases abstractas", topic: "Clases abstractas",
       desc: "virtual int area() = 0: qué se puede instanciar y qué no.",
       intro: "Mándalo a <code>COMPILA</code> o <code>NO COMPILA</code>. Una clase con virtual pura pendiente no se instancia, pero sí se apunta." },
       sorter(P_ABS_ITEMS, "¿Este código compila?")),
-    L({ id: "p14-polimorfismo", world: 24, addr: "0x2420", title: "Polimorfismo en acción", topic: "§5 Objetos dinámicos y ciclos",
+    L({ id: "p14-polimorfismo", world: 24, addr: "0x2420", title: "Polimorfismo en acción", topic: "Objetos dinámicos y ciclos",
       desc: "printarea con this, arreglos de Polygon*, new y destructores virtuales.",
       intro: "Dispara a la salida correcta. Un mismo ciclo, distintos tipos: cada objeto aporta su versión." },
       shooter(P_POLY_GENS)),
@@ -1532,13 +1532,13 @@
       intro: "Intentó instanciar una clase abstracta y quedó atrapado entre la base y la derivada. Responde lo de los niveles 12 a 14.",
       bossOf: ["p12-virtual", "p13-abstractas", "p14-polimorfismo"], boss2: { label: "= 0", color: "cyan", pattern: "spread", speed: 1.2 } },
     // Bloque 5 · Amistad y el bono
-    L({ id: "p15-amistad", world: 25, addr: "0x2500", title: "Amigos", topic: "§6 Funciones y clases amigas",
+    L({ id: "p15-amistad", world: 25, addr: "0x2500", title: "Amigos", topic: "Funciones y clases amigas",
       desc: "duplicate, Square y Rectangle; la amistad no es recíproca, transitiva ni heredada.",
       intro: "Dispara a la respuesta correcta. Un amigo recibe acceso sin convertirse en miembro." },
       shooter(P_FRIEND_GENS)),
-    L({ id: "p16-bono", world: 25, addr: "0x2510", title: "El bono con objetos", topic: "§7 Ejemplo: valorización de un bono",
+    L({ id: "p16-bono", world: 25, addr: "0x2510", title: "El bono con objetos", topic: "Ejemplo: valorización de un bono",
       desc: "Coupon y Bond: fracción del año, flujos, valor presente y el arreglo de cupones.",
-      intro: "El bono bullet del PPT, ahora con clases y datos que cambian. Ponte en el carril con lo que calcula el programa." },
+      intro: "Un bono bullet, ahora con clases y datos que cambian. Ponte en el carril con lo que calcula el programa." },
       runner(P_BOND_GENS)),
     { id: "jefe-pf", section: "poo", world: 25, addr: "0x60D0", engine: "shooter", boss: true, final: true, controls: SHOOT,
       title: "Jefe final: God Object", topic: "Jefe final de POO",
@@ -1561,11 +1561,11 @@
   POO.filter(l => l.boss).forEach(l => { l.build = () => buildBoss(l); });
 
   C.worlds.push(
-    { n: 21, name: "Bloque 1 · Estructuras", desc: "Sección 1 del PPT: registros y miembros, punteros y registros anidados." },
-    { n: 22, name: "Bloque 2 · Clases", desc: "Sección 2: estado y acceso, constructores, destructores, copias y punteros a objetos." },
-    { n: 23, name: "Bloque 3 · Tipos clase y herencia", desc: "Secciones 3 y 4: struct, class y union; clases base y derivadas, modos de herencia y orden de construcción." },
-    { n: 24, name: "Bloque 4 · Polimorfismo", desc: "Sección 5: funciones virtuales, clases abstractas y objetos dinámicos." },
-    { n: 25, name: "Bloque 5 · Amistad y el bono", desc: "Secciones 6 y 7: funciones y clases amigas, y la valorización del bono con Coupon y Bond." }
+    { n: 21, name: "Bloque 1 · Estructuras", desc: "Registros y miembros, punteros y registros anidados." },
+    { n: 22, name: "Bloque 2 · Clases", desc: "Estado y acceso, constructores, destructores, copias y punteros a objetos." },
+    { n: 23, name: "Bloque 3 · Tipos clase y herencia", desc: "struct, class y union; clases base y derivadas, modos de herencia y orden de construcción." },
+    { n: 24, name: "Bloque 4 · Polimorfismo", desc: "Funciones virtuales, clases abstractas y objetos dinámicos." },
+    { n: 25, name: "Bloque 5 · Amistad y el bono", desc: "Funciones y clases amigas, y la valorización del bono con Coupon y Bond." }
   );
   POO.forEach(l => C.levels.push(l));
   C.pooBanks = { P_REC_GENS, P_SYN_ITEMS, P_PTR_GENS, P_ACC_ITEMS, P_CTOR_GENS, P_LIFE_GENS, P_COPY_GENS,

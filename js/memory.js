@@ -35,12 +35,12 @@
     function () {
       const [a, b] = ints(2), [p] = ptrs(1), v = rnd(2, 40), w = rnd(41, 90);
       return R(`¿Cuánto vale \`${a}\`?`, `int ${a} = ${v};\nint ${b} = ${a};\nint* ${p} = &${a};\n*${p} = ${w};`,
-        w, [v, v + w], `\`${p}\` guarda la dirección de \`${a}\`, así que \`*${p} = ${w}\` escribe en \`${a}\`. Como andy en el PPT: pasa a ${w}.`);
+        w, [v, v + w], `\`${p}\` guarda la dirección de \`${a}\`, así que \`*${p} = ${w}\` escribe en \`${a}\`. Así \`${a}\` queda en ${w}.`);
     },
     function () {
       const [a, b] = ints(2), [p] = ptrs(1), v = rnd(2, 40), w = rnd(41, 90);
       return R(`¿Cuánto vale \`${b}\`?`, `int ${a} = ${v};\nint ${b} = ${a};\nint* ${p} = &${a};\n*${p} = ${w};`,
-        v, [w, 0], `\`int ${b} = ${a}\` copia el valor: \`${b}\` es un entero independiente. Escribir mediante \`${p}\` cambia \`${a}\`, no la copia (como fred en el PPT).`);
+        v, [w, 0], `\`int ${b} = ${a}\` copia el valor: \`${b}\` es un entero independiente. Escribir mediante \`${p}\` cambia \`${a}\`, no la copia.`);
     },
     function () {
       const [a, b] = ints(2), [p] = ptrs(1), v = rnd(2, 40), w = rnd(41, 90);
@@ -65,7 +65,7 @@
     function () {
       const [a] = ints(1), v = rnd(2, 40), A = addr();
       return R(`¿Cuánto vale \`&${a}\`?`, `int ${a} = ${v};      // ${a} está en la dirección ${A}`,
-        A, [v, 0], `\`&${a}\` se lee "dirección de ${a}": ${A}. Los números de dirección son ilustrativos, como el 1776 del PPT.`);
+        A, [v, 0], `\`&${a}\` se lee "dirección de ${a}": ${A}. Los números de dirección son ilustrativos.`);
     },
     function () {
       const [a] = ints(1), [p] = ptrs(1), v = rnd(2, 40), k = rnd(2, 9);
@@ -95,12 +95,12 @@
     function () {
       const [a] = ints(1), [p] = ptrs(1), v = rnd(2, 40), A = addr();
       return R(`¿Qué imprime \`cout << (${p} == &${a});\`?`, `int ${a} = ${v};       // ${a} está en la dirección ${A}\nint* ${p} = &${a};     // ${p} guarda ${A}`,
-        1, [0, A], `\`${p}\` guarda ${A} y \`&${a}\` también es ${A}: la comparación es verdadera. ${BOOL}. Como en el PPT: ted == &andy.`);
+        1, [0, A], `\`${p}\` guarda ${A} y \`&${a}\` también es ${A}: la comparación es verdadera. ${BOOL}.`);
     },
     function () {
       const [a] = ints(1), [p] = ptrs(1), v = rnd(2, 40), A = addr();
       return R(`¿Qué imprime \`cout << (*${p} == ${a});\`?`, `int ${a} = ${v};       // ${a} está en la dirección ${A}\nint* ${p} = &${a};     // ${p} guarda ${A}`,
-        1, [0, v], `\`*${p}\` va a la dirección ${A} y lee ${v}, el valor de \`${a}\`: son iguales. ${BOOL}. Como en el PPT: *ted == andy.`);
+        1, [0, v], `\`*${p}\` va a la dirección ${A} y lee ${v}, el valor de \`${a}\`: son iguales. ${BOOL}.`);
     },
     function () {
       const [a, b] = ints(2), [p] = ptrs(1), v = rnd(2, 40), [A, B] = addrs(2);
@@ -158,7 +158,7 @@
   const DECL_LABELS = { ok: "CORRECTO", nocomp: "NO\nCOMPILA", invalido: "USO\nINVÁLIDO" };
   const M_DECL_ITEMS = [
     { code: "int number = 0;\nint* tommy = &number;\n*tommy = 7;", bin: "ok", explain: "La inicialización guarda una dirección válida y la asignación `*tommy = 7` guarda un valor en number." },
-    { code: "int* first = nullptr;\nint* second = nullptr;", bin: "ok", explain: "Declaraciones separadas, cada una con su `*` y su valor nulo: es la forma clara que recomienda el PPT." },
+    { code: "int* first = nullptr;\nint* second = nullptr;", bin: "ok", explain: "Declaraciones separadas, cada una con su `*` y su valor nulo: es la forma más clara." },
     { code: "int number = 0;\nint* tommy;\ntommy = &number;\n*tommy = 7;", bin: "ok", explain: "Declarar y luego asignar `tommy = &number` tiene el mismo efecto que inicializarlo. Se desreferencia después de tener dirección." },
     { code: "int* p1, *p2;\nint x = 3;\np1 = &x;\np2 = p1;", bin: "ok", explain: "Con `*` en cada declarador, p1 y p2 son punteros a int. Copiar p1 en p2 crea un alias de x." },
     { code: "int* p3, value;\nvalue = 5;\np3 = &value;", bin: "ok", explain: "`int* p3, value;` declara un puntero (p3) y un int (value). Al int se le asigna 5 y al puntero una dirección: tipos correctos." },
@@ -167,7 +167,7 @@
     { code: "float rate = 0.5f;\nfloat* f = &rate;\n*f = 0.75f;", bin: "ok", explain: "Puntero a float apuntando a un float: el tipo apuntado coincide." },
     { code: "int* old_style = 0;", bin: "ok", explain: "El 0 también es una constante de puntero nulo (estilo antiguo). Hoy se prefiere `nullptr`." },
     { code: "int a = 1, b = 2;\nint* p = &a;\np = &b;\n*p = 3;", bin: "ok", explain: "Un puntero puede cambiar de objeto. Al final apunta a b y lo deja en 3." },
-    { code: "int number = 0;\nint* tommy;\n*tommy = &number;", bin: "nocomp", explain: "Error de compilación: `*tommy` tiene tipo int, pero `&number` tiene tipo int*: no se puede asignar. Es el error que muestra el PPT; lo correcto es `tommy = &number`." },
+    { code: "int number = 0;\nint* tommy;\n*tommy = &number;", bin: "nocomp", explain: "Error de compilación: `*tommy` tiene tipo int, pero `&number` tiene tipo int*: no se puede asignar. Lo correcto es `tommy = &number`." },
     { code: "int* p3, value;\nint x = 4;\nvalue = &x;", bin: "nocomp", explain: "Error de compilación: en `int* p3, value;` el `*` solo afecta a p3, así que value es un int y no puede guardar una dirección." },
     { code: "int x = 5;\nint* p = x;", bin: "nocomp", explain: "Error de compilación: un puntero se inicializa con una dirección (`&x`), no con un valor int." },
     { code: "int x = 5;\nchar* c = &x;", bin: "nocomp", explain: "Error de compilación: `&x` es int* y c es char*, son tipos de puntero distintos. El tipo apuntado importa." },
@@ -194,7 +194,7 @@
     function () {
       const [a, b] = ints(2), [x, y, k, m] = distinct(4, 2, 60);
       return S("¿Qué imprime?", `int ${a} = ${x}, ${b} = ${y};\nint* p1 = &${a};\nint* p2 = &${b};\n*p1 = ${k};\n*p2 = *p1;\np1 = p2;\n*p1 = ${m};\ncout << ${a} << " " << ${b};`,
-        `${k} ${m}`, [`${m} ${m}`, `${k} ${k}`, `${x} ${m}`], `Es la tabla del PPT: \`*p1 = ${k}\` → ${a} = ${k}; \`*p2 = *p1\` copia el entero → ${b} = ${k}; \`p1 = p2\` copia la dirección y \`*p1 = ${m}\` cambia ${b}. ${a} sigue en ${k}.`);
+        `${k} ${m}`, [`${m} ${m}`, `${k} ${k}`, `${x} ${m}`], `Paso a paso: \`*p1 = ${k}\` → ${a} = ${k}; \`*p2 = *p1\` copia el entero → ${b} = ${k}; \`p1 = p2\` copia la dirección y \`*p1 = ${m}\` cambia ${b}. ${a} sigue en ${k}.`);
     },
     function () {
       const [a, b] = ints(2), [x, y, k] = distinct(3, 2, 60);
@@ -322,12 +322,12 @@
     function () {
       const v = arr(5, 1, 99);
       return R("¿Cuánto vale `*p` al final?", `int numbers[5] = {};\nint* p = numbers;\n*p = ${v[0]};\n++p; *p = ${v[1]};\np = &numbers[2]; *p = ${v[2]};\np = numbers + 3; *p = ${v[3]};\np = numbers; *(p + 4) = ${v[4]};`,
-        v[0], [v[4], v[3]], `Como en el PPT: la última línea deja p en numbers y escribe en \`*(p + 4)\`. Calcular p + 4 no mueve p, así que \`*p\` = numbers[0] = ${v[0]}.`);
+        v[0], [v[4], v[3]], `La última línea deja p en numbers y escribe en \`*(p + 4)\`. Calcular p + 4 no mueve p, así que \`*p\` = numbers[0] = ${v[0]}.`);
     },
     function () {
       const v = arr(5, 1, 99), k = rnd(0, 4);
       return R(`¿Cuánto vale \`numbers[${k}]\`?`, `int numbers[5] = {};\nint* p = numbers;\n*p = ${v[0]};\n++p; *p = ${v[1]};\np = &numbers[2]; *p = ${v[2]};\np = numbers + 3; *p = ${v[3]};\np = numbers; *(p + 4) = ${v[4]};`,
-        v[k], [v[(k + 1) % 5], v[(k + 4) % 5]], `Las cinco formas del PPT escriben los elementos 0 a 4 en orden: numbers[${k}] = ${v[k]}.`);
+        v[k], [v[(k + 1) % 5], v[(k + 4) % 5]], `Las cinco formas escriben los elementos 0 a 4 en orden: numbers[${k}] = ${v[k]}.`);
     },
     function () {
       const v = arr(6), k = rnd(1, 3);
@@ -444,7 +444,7 @@
     function () {
       const v = arr(4, 10, 99);
       return S("¿Qué imprime?", `int values[4] = {${v.join(", ")}};\nint* p = values;\np = p + 1;\np += 2;\n--p;\ncout << *p;`,
-        v[2], [v[3], v[1], v[0] + 2], `Como en el PPT: elemento 1, luego elemento 3, luego elemento 2. \`*p\` = values[2] = ${v[2]}.`);
+        v[2], [v[3], v[1], v[0] + 2], `El orden es: elemento 1, luego elemento 3, luego elemento 2. \`*p\` = values[2] = ${v[2]}.`);
     },
     function () {
       const n = rnd(4, 9);
@@ -555,7 +555,7 @@
     function () {
       const [a, b] = arr(2, 2, 60);
       return R("¿Qué imprime?", `int values[2] = {${a}, ${b}};\nint* p = values;\nint x = *p++;\nint y = (*p)++;\ncout << x << " " << y << " " << values[1];`,
-        `${a} ${b} ${b + 1}`, [`${a} ${b} ${b}`, `${a} ${a + 1} ${b}`, `${a + 1} ${b} ${b}`, `${b} ${b} ${b + 1}`], `Es el ejemplo del PPT: x = ${a} y p avanza; y = ${b} y el elemento 1 pasa a ${b + 1}.`);
+        `${a} ${b} ${b + 1}`, [`${a} ${b} ${b}`, `${a} ${a + 1} ${b}`, `${a + 1} ${b} ${b}`, `${b} ${b} ${b + 1}`], `Paso a paso: x = ${a} y p avanza; y = ${b} y el elemento 1 pasa a ${b + 1}.`);
     },
     function () {
       const s = arr(3, 1, 60);
@@ -895,7 +895,7 @@
     function () {
       const x = rnd(5, 20), y = rnd(2, 9), z = rnd(25, 60), m = x + y;
       return R("¿Qué imprime?", `${FN_HDR}\n${OP_FN}\n\nint (*minus)(int, int) = subtraction;\nint m = operation(${x}, ${y}, addition);\nint n = operation(${z}, m, minus);\ncout << m << " " << n;`,
-        `${m} ${z - m}`, [`${x - y} ${z - x + y}`, `${m} ${z + m}`], `Es el ejemplo del PPT: operation llama a la función recibida. m = ${x} + ${y} = ${m}; n = ${z} − ${m} = ${z - m}.`);
+        `${m} ${z - m}`, [`${x - y} ${z - x + y}`, `${m} ${z + m}`], `operation llama a la función recibida. m = ${x} + ${y} = ${m}; n = ${z} − ${m} = ${z - m}.`);
     },
     function () {
       const [x, y] = distinct(2, 2, 30);
@@ -1127,7 +1127,7 @@
     { code: "int* p = new int[4];\nint x = 0;\np = &x;", bin: "fuga", explain: "Al apuntar p a x se pierde el último puntero al bloque dinámico." },
     { code: "int* p = new int(1);\nint* q = new int(2);\np = q;\ndelete p;", bin: "fuga", explain: "Tras `p = q` ambos apuntan al segundo int; se libera ese, pero el primero quedó sin ningún puntero." },
     { code: "void f() {\n  int* tmp = new int[10];\n  tmp[0] = 1;\n}", bin: "fuga", explain: "Al terminar f desaparece tmp (la variable local), pero no el bloque dinámico: nunca se liberó." },
-    { code: "int* p = new int[3];\nif (!(cin >> p[0])) return 1;\ndelete[] p;", bin: "fuga", explain: "Si falla la entrada se sale sin liberar. El PPT pide liberar el bloque existente antes de salir: `delete[] p; return 1;`." },
+    { code: "int* p = new int[3];\nif (!(cin >> p[0])) return 1;\ndelete[] p;", bin: "fuga", explain: "Si falla la entrada se sale sin liberar. Hay que liberar el bloque existente antes de salir: `delete[] p; return 1;`." },
     { code: "int* a = new int[2];\nint* b = new int[2];\ndelete[] a;", bin: "fuga", explain: "Cada asignación exitosa necesita su liberación: falta `delete[] b;`." },
     { code: "int local = 5;\ndelete &local;", bin: "invalido", explain: "local no se asignó con new: su dirección no puede pasarse a delete." },
     { code: "int* block = new int[3];\nint* inside = block + 1;\ndelete[] inside;", bin: "invalido", explain: "inside es un puntero interior, no el inicio del bloque. Hay que liberar con block." },
@@ -1260,11 +1260,11 @@
     { code: "char* c = new char('a');", bin: "delete", explain: "Un char creado con new, con su valor entre paréntesis: delete." },
     { code: "int* p = new (std::nothrow) int;", bin: "delete", explain: "nothrow solo cambia cómo se informa el fallo; la forma es escalar: delete." },
     { code: "float* f = new float;", bin: "delete", explain: "new T escalar: delete." },
-    { code: "int* one = new int(5);", bin: "delete", explain: "Es la tabla del PPT: `new int(5)` → `delete one;`." },
+    { code: "int* one = new int(5);", bin: "delete", explain: "Lo que se crea con `new int(5)` se libera con `delete one;`." },
     { code: "int* bobby = new int[5];", bin: "delete[]", explain: "new T[n] se libera con delete[]." },
     { code: "int* values = new int[count];", bin: "delete[]", explain: "Arreglo dinámico de tamaño decidido en ejecución: delete[]." },
     { code: "int* values = new int[count]();", bin: "delete[]", explain: "Los `()` solo inicializan en cero; sigue siendo un arreglo: delete[]." },
-    { code: "int* bobby = new (std::nothrow) int[5];", bin: "delete[]", explain: "new (nothrow) T[n] se libera con delete[] (tabla resumen del PPT)." },
+    { code: "int* bobby = new (std::nothrow) int[5];", bin: "delete[]", explain: "new (nothrow) T[n] se libera con delete[]." },
     { code: "double* cashFlows = new (std::nothrow) double[couponCount];", bin: "delete[]", explain: "Es el arreglo del bono: al final `delete[] cashFlows;`." },
     { code: "char* buffer = new char[10];", bin: "delete[]", explain: "Un arreglo de chars con new[]: delete[]." },
     { code: "int* single = new int[1];", bin: "delete[]", explain: "Aunque tenga un solo elemento, se asignó con la forma de arreglo: delete[]." },
@@ -1481,7 +1481,7 @@
     function () {
       const r = pick([0.04, 0.05]), y = r + pick([0.01, 0.02]);
       return R(`Cupón anual ${pct(r)} % y rendimiento ${pct(y)} %: ¿el valor queda…?`, "value += cashFlows[i] / std::pow(1.0 + annualYield / 2.0, i + 1);",
-        "Bajo el nominal", ["Sobre el nominal", "Igual al nominal"], "Si el rendimiento exigido supera la tasa cupón, se descuenta más de lo que paga el cupón: el bono vale menos que su nominal (como 98.14 en el PPT).");
+        "Bajo el nominal", ["Sobre el nominal", "Igual al nominal"], "Si el rendimiento exigido supera la tasa cupón, se descuenta más de lo que paga el cupón: el bono vale menos que su nominal.");
     },
     function () {
       const y = pick([0.03, 0.04]), r = y + pick([0.01, 0.02]);
@@ -1537,36 +1537,36 @@
 
   const MEMORY = [
     // Bloque 1 · Direcciones y punteros
-    L({ id: "m01-direcciones", world: 11, addr: "0x1100", title: "Valor y dirección", topic: "§1 Valores y direcciones",
+    L({ id: "m01-direcciones", world: 11, addr: "0x1100", title: "Valor y dirección", topic: "Valores y direcciones",
       desc: "&, *, copiar un valor o guardar su dirección (andy, fred y ted).",
       intro: "El programa corre hacia ti. Ponte en el carril con el valor correcto: ¿es una copia, una dirección o el valor apuntado?" },
       runner(M_ADDR_GENS)),
-    L({ id: "m02-declarar", world: 11, addr: "0x1110", title: "Declarar e inicializar", topic: "§1 Declaración e inicialización",
+    L({ id: "m02-declarar", world: 11, addr: "0x1110", title: "Declarar e inicializar", topic: "Declaración e inicialización",
       desc: "Un * por declarador, tipos que calzan y punteros sin dirección válida.",
       intro: "Mándalo a <code>CORRECTO</code>, <code>NO COMPILA</code> o <code>USO INVÁLIDO</code>. <b>No compila</b>: el compilador lo rechaza, por ejemplo porque los tipos no calzan (<code>int* p = &d;</code> con d double). <b>Uso inválido</b>: compila, pero falla al ejecutar porque desreferencia un puntero nulo o sin dirección (<code>int* p = nullptr; *p = 5;</code>)." },
       sorter(M_DECL_ITEMS, DECL_BINS, "¿Correcto, no compila o compila pero falla al ejecutar?", DECL_LABELS)),
-    L({ id: "m03-seguimiento", world: 11, addr: "0x1120", title: "Seguir punteros", topic: "§1 Seguimiento de ejemplos",
+    L({ id: "m03-seguimiento", world: 11, addr: "0x1120", title: "Seguir punteros", topic: "Seguimiento de ejemplos",
       desc: "firstvalue y secondvalue: reasignar punteros, copiar enteros y alias.",
-      intro: "Sigue cada línea como en la tabla del PPT y dispara a lo que queda. Fíjate si se copia un entero o una dirección." },
+      intro: "Sigue cada línea anotando el valor de cada variable y dispara a lo que queda. Fíjate si se copia un entero o una dirección." },
       shooter(M_TRACE_GENS)),
     { id: "jefe-m1", section: "memoria", world: 11, addr: "0xBEEF", engine: "shooter", boss: true, controls: SHOOT,
       title: "Jefe: Wild Pointer", topic: "Jefe del bloque 1", desc: "Mezcla de los niveles 1 a 3.",
       intro: "Un puntero sin inicializar apunta a cualquier parte. Responde lo de los niveles 1 a 3 y esquiva sus disparos.",
       bossOf: ["m01-direcciones", "m02-declarar", "m03-seguimiento"], boss2: { label: "int* p;", color: "amber", pattern: "aimed", speed: 1 } },
     // Bloque 2 · Arreglos y aritmética
-    L({ id: "m04-arreglos", world: 12, addr: "0x1200", title: "Arreglos y punteros", topic: "§2 Arreglos y punteros",
+    L({ id: "m04-arreglos", world: 12, addr: "0x1200", title: "Arreglos y punteros", topic: "Arreglos y punteros",
       desc: "El arreglo da la dirección de su primer elemento, a[k] == *(a + k) y sizeof.",
       intro: "Ponte en el carril con el valor correcto. Recuerda: calcular <code>p + k</code> no mueve <code>p</code>." },
       runner(M_ARR_GENS)),
-    L({ id: "m05-aritmetica", world: 12, addr: "0x1210", title: "Aritmética según el tipo", topic: "§2 Aritmética según el tipo",
+    L({ id: "m05-aritmetica", world: 12, addr: "0x1210", title: "Aritmética según el tipo", topic: "Aritmética según el tipo",
       desc: "Sumar uno avanza un elemento, distancias entre punteros y la posición final.",
       intro: "Dispara a la dirección o distancia correcta. El paso depende del tipo apuntado." },
       shooter(M_STEP_GENS)),
-    L({ id: "m06-precedencia", world: 12, addr: "0x1220", title: "*p++ o (*p)++", topic: "§2 Precedencia",
+    L({ id: "m06-precedencia", world: 12, addr: "0x1220", title: "*p++ o (*p)++", topic: "Precedencia",
       desc: "¿Se mueve el puntero o cambia el valor? Copiar con *p++ = *q++.",
       intro: "Sigue cada <code>++</code>: el posfijo va antes que el <code>*</code>. Ponte en el carril con el resultado." },
       runner(M_PREC_GENS)),
-    L({ id: "m07-cadenas", world: 12, addr: "0x1230", title: "Cadenas y const", topic: "§2 Secuencias de caracteres",
+    L({ id: "m07-cadenas", world: 12, addr: "0x1230", title: "Cadenas y const", topic: "Secuencias de caracteres",
       desc: "const char*, char* const y arreglos que no se reasignan.",
       intro: "Mándalo a <code>COMPILA</code> o <code>NO COMPILA</code>. Piensa qué protege cada <code>const</code>." },
       sorter(M_STR_ITEMS, ["compila", "no compila"], "¿Este código compila?")),
@@ -1575,15 +1575,15 @@
       intro: "Escribió una posición más allá del final y ahora todo se desborda. Responde lo de los niveles 4 a 7.",
       bossOf: ["m04-arreglos", "m05-aritmetica", "m06-precedencia", "m07-cadenas"], boss2: { label: "a[n]", color: "cyan", pattern: "spread", speed: 1.1 } },
     // Bloque 3 · Punteros especiales
-    L({ id: "m08-doble", world: 13, addr: "0x1300", title: "Puntero a puntero", topic: "§3 Punteros a punteros",
+    L({ id: "m08-doble", world: 13, addr: "0x1300", title: "Puntero a puntero", topic: "Punteros a punteros",
       desc: "char** c = &b: qué es c, *c y **c, y qué modifica cada uno.",
       intro: "Cada asterisco agrega un nivel. Sigue la cadena un enlace a la vez y ponte en el carril correcto." },
       runner(M_PP_GENS)),
-    L({ id: "m09-void", world: 13, addr: "0x1310", title: "void* y nulos", topic: "§3 Punteros void y nulos",
+    L({ id: "m09-void", world: 13, addr: "0x1310", title: "void* y nulos", topic: "Punteros void y nulos",
       desc: "Recuperar el tipo con static_cast, sizeof(*p) vs sizeof(p), nullptr.",
       intro: "Dispara a la respuesta correcta. \"void\" dice que no hay tipo; \"nulo\" dice que no hay objeto." },
       shooter(M_VOID_GENS)),
-    L({ id: "m10-funciones", world: 13, addr: "0x1320", title: "Punteros a funciones", topic: "§3 Punteros a funciones",
+    L({ id: "m10-funciones", world: 13, addr: "0x1320", title: "Punteros a funciones", topic: "Punteros a funciones",
       desc: "int (*minus)(int, int), operation(7, 5, addition) y firmas que calzan.",
       intro: "Sigue qué función se elige en cada llamada y ponte en el carril con el resultado." },
       runner(M_FN_GENS)),
@@ -1592,15 +1592,15 @@
       intro: "Alguien desreferenció un puntero nulo. Responde lo de los niveles 8 a 10 y esquiva la lluvia de nulos.",
       bossOf: ["m08-doble", "m09-void", "m10-funciones"], boss2: { label: "*nullptr", color: "plum", pattern: "rain", speed: 1.15, rainText: "0" } },
     // Bloque 4 · Asignación dinámica y liberación
-    L({ id: "m11-new", world: 14, addr: "0x1400", title: "new y new[]", topic: "§4 Asignación dinámica",
+    L({ id: "m11-new", world: 14, addr: "0x1400", title: "new y new[]", topic: "Asignación dinámica",
       desc: "new int, new int(0), new int[count], valores sin inicializar y fallos.",
       intro: "Ponte en el carril correcto. Ojo: <code>new int[count]</code> no inicializa; <code>new int[count]()</code> deja ceros." },
       runner(M_NEW_GENS)),
-    L({ id: "m12-liberar", world: 14, addr: "0x1410", title: "Liberar bien", topic: "§5 Asignación y liberación",
+    L({ id: "m12-liberar", world: 14, addr: "0x1410", title: "Liberar bien", topic: "Asignación y liberación",
       desc: "delete o delete[], punteros interiores, dobles liberaciones, alias colgantes y fugas.",
       intro: "Mándalo a <code>CORRECTO</code>, <code>FUGA</code> (se pierde un bloque sin liberar) o <code>INVÁLIDO</code> (se libera o usa mal)." },
       sorter(M_FREE_ITEMS, FREE_BINS, "¿Cómo termina la memoria?", FREE_LABELS)),
-    L({ id: "m13-programa", world: 14, addr: "0x1420", title: "Programa dinámico", topic: "§4–5 Entrada y vida útil",
+    L({ id: "m13-programa", world: 14, addr: "0x1420", title: "Programa dinámico", topic: "Entrada y vida útil",
       desc: "Validar la cantidad, nothrow, leer e imprimir, y recorrer con un cursor.",
       intro: "Cada caso trae su entrada. Dispara a lo que imprime o a la regla correcta." },
       shooter(M_DYN_GENS)),
@@ -1609,17 +1609,17 @@
       intro: "Liberó el mismo bloque dos veces y quedó en dos lugares a la vez. Responde lo de los niveles 11 a 13.",
       bossOf: ["m11-new", "m12-liberar", "m13-programa"], boss2: { label: "delete×2", color: "cyan", pattern: "spread", speed: 1.2 } },
     // Bloque 5 · Funciones de ANSI C y el bono
-    L({ id: "m14-familias", world: 15, addr: "0x1500", title: "¿Con qué se libera?", topic: "§6 Familias de asignación",
+    L({ id: "m14-familias", world: 15, addr: "0x1500", title: "¿Con qué se libera?", topic: "Familias de asignación",
       desc: "new con delete, new[] con delete[] y malloc/calloc/realloc con free.",
       intro: "Cada asignación cae hacia tres zonas. Mándala a la liberación que le corresponde: nunca se mezclan familias." },
       sorter(M_FAM_ITEMS, FAM_BINS, "¿Con qué se libera?", FAM_LABELS)),
-    L({ id: "m15-ansi-c", world: 15, addr: "0x1510", title: "malloc, calloc y realloc", topic: "§6 Funciones de memoria de C",
+    L({ id: "m15-ansi-c", world: 15, addr: "0x1510", title: "malloc, calloc y realloc", topic: "Funciones de memoria de C",
       desc: "Bytes vs elementos, ceros, redimensionar sin perder el bloque y free.",
       intro: "Dispara a la respuesta correcta. malloc pide bytes, calloc llena de ceros y realloc puede mover el bloque." },
       shooter(M_C_GENS)),
-    L({ id: "m16-bono", world: 15, addr: "0x1520", title: "Valorizar un bono", topic: "§7 Ejemplo: valorización de un bono",
+    L({ id: "m16-bono", world: 15, addr: "0x1520", title: "Valorizar un bono", topic: "Ejemplo: valorización de un bono",
       desc: "cashFlows dinámico: cupón, flujos, valor presente y delete[].",
-      intro: "El bono bullet del PPT con datos que cambian. Ponte en el carril con el valor que calcula el programa." },
+      intro: "Un bono bullet con datos que cambian. Ponte en el carril con el valor que calcula el programa." },
       runner(M_BOND_GENS)),
     { id: "jefe-mf", section: "memoria", world: 15, addr: "0x1EAF", engine: "shooter", boss: true, final: true, controls: SHOOT,
       title: "Jefe final: Memory Leak", topic: "Jefe final de memoria",
@@ -1642,11 +1642,11 @@
   MEMORY.filter(l => l.boss).forEach(l => { l.build = () => buildBoss(l); });
 
   C.worlds.push(
-    { n: 11, name: "Bloque 1 · Direcciones y punteros", desc: "Sección 1 del PPT: valores y direcciones, declaración e inicialización, seguimiento." },
-    { n: 12, name: "Bloque 2 · Arreglos y aritmética", desc: "Sección 2: arreglos y punteros, aritmética según el tipo, precedencia y cadenas." },
-    { n: 13, name: "Bloque 3 · Punteros especiales", desc: "Sección 3: punteros a punteros, void, nulos y punteros a funciones." },
-    { n: 14, name: "Bloque 4 · Asignación y liberación", desc: "Secciones 4 y 5: new y new[], fallos, liberación correcta y fugas." },
-    { n: 15, name: "Bloque 5 · Memoria de C y el bono", desc: "Secciones 6 y 7: malloc, calloc, realloc, free y la valorización del bono." }
+    { n: 11, name: "Bloque 1 · Direcciones y punteros", desc: "Valores y direcciones, declaración e inicialización, seguimiento." },
+    { n: 12, name: "Bloque 2 · Arreglos y aritmética", desc: "Arreglos y punteros, aritmética según el tipo, precedencia y cadenas." },
+    { n: 13, name: "Bloque 3 · Punteros especiales", desc: "Punteros a punteros, void, nulos y punteros a funciones." },
+    { n: 14, name: "Bloque 4 · Asignación y liberación", desc: "new y new[], fallos, liberación correcta y fugas." },
+    { n: 15, name: "Bloque 5 · Memoria de C y el bono", desc: "malloc, calloc, realloc, free y la valorización del bono." }
   );
   MEMORY.forEach(l => C.levels.push(l));
   C.memoryBanks = { M_ADDR_GENS, M_DECL_ITEMS, M_TRACE_GENS, M_ARR_GENS, M_STEP_GENS, M_PREC_GENS, M_STR_ITEMS,
