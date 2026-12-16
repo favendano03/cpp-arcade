@@ -16,7 +16,7 @@
 
 C++ Arcade enseña **conceptos** de C++, no a escribir código: qué hace el preprocesador, el compilador y el enlazador, cuánto mide cada tipo, qué pasa al pasar por valor o por referencia, cuándo una recursión se queda sin caso base, por qué `arr[10]` se sale de un arreglo de 10. Cada pregunta se responde jugando, y cada respuesta viene con una explicación corta.
 
-Nació como herramienta de estudio para el curso *Programación en Finanzas* (C++), por eso varios ejemplos usan bonos y opciones.
+Lo creé como herramienta de estudio para el curso *Programación en Finanzas* (C++), y el temario de cada nivel lo armé en base al curso del profesor Jacques Burrus. Por eso varios ejemplos usan bonos, forwards y opciones.
 
 ## Cómo se juega
 
@@ -107,11 +107,19 @@ js/audio-test.js       prueba de sonido (se abre con cpparcade.cl/#audio)
 firestore.rules        reglas de seguridad de la base de datos
 ```
 
-Para correrlo en tu computador basta un servidor estático, por ejemplo `python3 -m http.server` en esta carpeta, y abrir `http://localhost:8000`. Para agregar preguntas, edita `js/questions.js` (sección 1) o `js/memory.js` (sección 2); para el Arcade, `js/arcade-cases.js`.
+Para correrlo en tu computador basta un servidor estático, por ejemplo `python3 -m http.server` en esta carpeta, y abrir `http://localhost:8000`. Para agregar preguntas, edita `js/questions.js` (sección 1), `js/memory.js` (sección 2) o `js/poo.js` (sección 3); para el Arcade, `js/arcade-cases.js`.
 
 ## In English
 
-**C++ Arcade** is a browser arcade game for learning C++ *concepts* (compilation stages, types and ranges, pass by value vs. reference, recursion, arrays) rather than syntax drills. A campaign of 16 levels and 4 bosses uses three mechanics (sort, shoot, lane runner), and every answer comes with a short explanation. An Arcade mode sets applied C++ questions (predict the output, fill the missing line, spot the bug) inside a pixel-art tavern where a tired trader needs help pricing a bond, a forward or a made-up stock. Built with vanilla JavaScript and Canvas 2D, synthesized Web Audio sound effects, and Firebase Authentication + Firestore for cross-device progress. Play it at **[cpparcade.cl](https://cpparcade.cl)** (Spanish).
+**C++ Arcade** is a browser arcade game for learning C++ *concepts* (compilation stages, types and ranges, pass by value vs. reference, recursion, arrays) rather than syntax drills. A campaign of three sections (48 levels, 14 bosses and a guided Level 0) uses three mechanics (sort, shoot, lane runner), and every answer comes with a short explanation. An Arcade mode sets applied C++ questions (predict the output, fill the missing line, spot the bug) inside a pixel-art tavern where a tired trader needs help pricing a bond, a forward or a made-up stock. Built with vanilla JavaScript and Canvas 2D, synthesized Web Audio sound effects, and Firebase Authentication + Firestore for cross-device progress. Play it at **[cpparcade.cl](https://cpparcade.cl)** (Spanish).
+
+## Sobre el proyecto
+
+Diseñé y desarrollé C++ Arcade entre octubre y diciembre de 2026: la idea, la selección del temario, las mecánicas, las preguntas y sus explicaciones, la lógica del juego, las cuentas y la publicación. Para las animaciones (los duelos del menú, la taberna y la intro) me apoyé en Claude, un asistente de IA, que escribió el código de dibujo a partir de mis indicaciones.
+
+La bitácora del desarrollo, paso a paso y con las decisiones de diseño, está en [docs/bitacora](docs/bitacora/bitacora.md). La misma carpeta tiene el R Markdown original y una versión HTML.
+
+Felipe · [favendano03](https://github.com/favendano03)
 
 ## Licencia
 
