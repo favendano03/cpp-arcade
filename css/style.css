@@ -103,6 +103,7 @@ code { font-family: var(--font-code); }
   align-items: baseline;
   gap: 0 0.25em;
 }
+.logo > span { white-space: nowrap; } /* que "C++" no se parta: la C es inline-block y Safari cortaba la línea antes de "++" */
 .logo b { color: var(--cyan); text-shadow: 0 0 22px rgba(99, 212, 230, 0.45), 3px 3px 0 #2a8798, 6px 6px 0 rgba(0, 0, 0, 0.35); font-weight: 400; }
 .tagline { color: var(--cyan); max-width: 40ch; font-weight: 600; }
 #login-choice .view-title { text-align: center; }
